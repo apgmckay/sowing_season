@@ -1,0 +1,27 @@
+version: "3"
+
+tasks:
+  serve:
+    desc: Start local web server from ./www
+    cmds:
+      - echo "Starting server at http://localhost:8000 (serving ./www)"
+      - cd www && python3 -m http.server 8000
+
+  serve:py:
+    desc: Windows fallback server (./www)
+    cmds:
+      - cd www && python -m http.server 8000
+
+  open:
+    desc: Open browser (macOS)
+    cmds:
+      - open http://localhost:8000
+
+  open:linux:
+    desc: Open browser (Linux)
+    cmds:
+      - xdg-open http://localhost:8000
+
+  dev:
+    desc: Start server (recommended)
+    deps: [serve]
