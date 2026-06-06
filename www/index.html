@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🌍 Smart Gardening Atlas V2</title>
+  <title>🇬🇧 Sowing Season</title>
 
   <style>
     :root {
@@ -18,7 +18,6 @@
       margin: 0;
       font-family: Arial, sans-serif;
       background: var(--bg);
-      color: #333;
     }
 
     header {
@@ -28,42 +27,40 @@
       text-align: center;
     }
 
+    /* 🌤️ WEATHER */
+    #weatherWidget {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      background: white;
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+      z-index: 9999;
+
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #weatherIcon {
+      font-size: 1.4rem;
+    }
+
+    #weatherTemp {
+      font-weight: bold;
+    }
+
     .container {
-      max-width: 1400px;
+      max-width: 1300px;
       margin: auto;
       padding: 1rem;
     }
 
-    /* ===== TOOLBAR ===== */
-    .toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    input,
-    select {
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      font-size: 1rem;
-    }
-
-    /* ===== COUNTRY ===== */
-    .country-title {
-      font-size: 1.5rem;
-      font-weight: bold;
-      margin: 2rem 0 1rem;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .country-title:hover {
-      color: #1b5e20;
-    }
-
-    /* ===== TABLE ===== */
     .table-wrapper {
       overflow-x: auto;
       background: white;
@@ -89,7 +86,21 @@
       text-align: center;
       padding: 8px;
       border: 1px solid #ddd;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .tooltip {
+      position: fixed;
+      background: rgba(0, 0, 0, 0.85);
+      color: white;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      pointer-events: none;
+      transform: translate(-50%, -120%);
+      white-space: nowrap;
+      display: none;
+      z-index: 99999;
     }
 
     .crop-name {
@@ -98,475 +109,420 @@
       background: #fafafa;
     }
 
-    /* ===== SEASONS ===== */
+    .crop-name a {
+      text-decoration: none;
+      color: inherit;
+    }
+
     .sow {
-      background: var(--sow);
+      background: #4CAF50;
     }
 
     .transplant {
-      background: var(--transplant);
+      background: #2196F3;
     }
 
     .harvest {
-      background: var(--harvest);
-    }
-
-    /* ===== UI ===== */
-    .hidden {
-      display: none;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #333;
-      color: white;
-      padding: 10px 14px;
-      border-radius: 8px;
-      z-index: 9999;
+      background: #FF9800;
     }
   </style>
 </head>
 
 <body>
 
+  <!-- 🌤️ WEATHER -->
+  <div id="weatherWidget">
+    <div id="weatherIcon">🌤️</div>
+    <div>
+      <div id="weatherTemp">--°C</div>
+      <div id="weatherDesc">Loading...</div>
+    </div>
+  </div>
+
   <header>
-    <h1>🌍 Smart Gardening Atlas V2</h1>
-    <p>Search crops • Filter season • Compare global growing cycles</p>
+    <h1>🇬🇧 Sowing Season</h1>
   </header>
 
   <div class="container">
 
-    <div class="toolbar">
-      <input id="search" placeholder="🔍 Search crops (tomato, carrot, lettuce...)">
-      <select id="mode">
-        <option value="all">🌍 Show all crops</option>
-        <option value="now">📅 What can I do this month?</option>
-      </select>
-    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Jan</th>
+            <th>Feb</th>
+            <th>Mar</th>
+            <th>Apr</th>
+            <th>May</th>
+            <th>Jun</th>
+            <th>Jul</th>
+            <th>Aug</th>
+            <th>Sep</th>
+            <th>Oct</th>
+            <th>Nov</th>
+            <th>Dec</th>
+          </tr>
+        </thead>
 
-    <!-- ================= UK ================= -->
-    <div id="uk">
-      <div class="country-title" onclick="copyLink('uk')">🇬🇧 United Kingdom</div>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Crop</th>
-              <th>Jan</th>
-              <th>Feb</th>
-              <th>Mar</th>
-              <th>Apr</th>
-              <th>May</th>
-              <th>Jun</th>
-              <th>Jul</th>
-              <th>Aug</th>
-              <th>Sep</th>
-              <th>Oct</th>
-              <th>Nov</th>
-              <th>Dec</th>
-            </tr>
-          </thead>
-          <tbody>
+        <tbody>
 
-            <tr>
-              <td class="crop-name">🥕 Carrot</td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <!-- ROOTS -->
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Carrot" target="_blank">🥕 Carrot</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🍅 Tomato</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="transplant"></td>
-              <td class="transplant"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Parsnip" target="_blank">🥕 Parsnip</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🥬 Lettuce</td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Beetroot" target="_blank">🟣 Beetroot</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🥔 Potato</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Turnip" target="_blank">⚪ Turnip</a></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Swede" target="_blank">🟡 Swede</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+          </tr>
 
-    <!-- ================= FRANCE ================= -->
-    <div id="fr">
-      <div class="country-title" onclick="copyLink('fr')">🇫🇷 France</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
+          <!-- LEAFY -->
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Spinach" target="_blank">🥬 Spinach</a></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🍅 Tomato</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="transplant"></td>
-              <td class="transplant"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Kale" target="_blank">🥬 Kale</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🌽 Corn</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Chard" target="_blank">🌿 Chard</a></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🥕 Carrot</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <!-- ALLIUMS -->
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Onion" target="_blank">🧅 Onion</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Garlic" target="_blank">🧄 Garlic</a></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+          </tr>
 
-    <!-- ================= SPAIN ================= -->
-    <div id="es">
-      <div class="country-title" onclick="copyLink('es')">🇪🇸 Spain</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Leek" target="_blank">🧅 Leek</a></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="transplant"></td>
+            <td class="transplant"></td>
+            <td></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🍅 Tomato</td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <!-- FRUITING -->
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Tomato" target="_blank">🍅 Tomato</a></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="transplant"></td>
+            <td class="transplant"></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🫑 Pepper</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Cucumber" target="_blank">🥒 Cucumber</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="transplant"></td>
+            <td class="transplant"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Courgette" target="_blank">🥒 Courgette</a>
+            </td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="transplant"></td>
+            <td class="transplant"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-    <!-- ================= ITALY ================= -->
-    <div id="it">
-      <div class="country-title" onclick="copyLink('it')">🇮🇹 Italy</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
+          <!-- LEGUMES -->
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Pea" target="_blank">🫛 Pea</a></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td></td>
+            <td></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-            <tr>
-              <td class="crop-name">🍅 Tomato</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="transplant"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
+          <tr>
+            <td class="crop-name"><a href="https://en.wikipedia.org/wiki/Bean" target="_blank">🫘 Bean</a></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="sow"></td>
+            <td class="harvest"></td>
+            <td class="harvest"></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
 
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ================= NETHERLANDS ================= -->
-    <div id="nl">
-      <div class="country-title" onclick="copyLink('nl')">🇳🇱 Netherlands</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
-
-            <tr>
-              <td class="crop-name">🥕 Carrot</td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ================= GERMANY ================= -->
-    <div id="de">
-      <div class="country-title" onclick="copyLink('de')">🇩🇪 Germany</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
-
-            <tr>
-              <td class="crop-name">🥬 Lettuce</td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ================= CANADA ================= -->
-    <div id="ca">
-      <div class="country-title" onclick="copyLink('ca')">🇨🇦 Canada</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
-
-            <tr>
-              <td class="crop-name">🥔 Potato</td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ================= INDIA ================= -->
-    <div id="in">
-      <div class="country-title" onclick="copyLink('in')">🇮🇳 India</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
-
-            <tr>
-              <td class="crop-name">🍅 Tomato</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-
-            <tr>
-              <td class="crop-name">🌶️ Chili</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ================= BRAZIL ================= -->
-    <div id="br">
-      <div class="country-title" onclick="copyLink('br')">🇧🇷 Brazil</div>
-      <div class="table-wrapper">
-        <table>
-          <tbody>
-
-            <tr>
-              <td class="crop-name">🍅 Tomato</td>
-              <td></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td class="sow"></td>
-              <td></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td class="harvest"></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
+        </tbody>
+      </table>
     </div>
 
   </div>
 
-  <!-- ================= SCRIPT ================= -->
+  <!-- TOOLTIP -->
+  <div id="tooltip" class="tooltip"></div>
+
   <script>
-    const search = document.getElementById("search");
-    const mode = document.getElementById("mode");
-    const rows = document.querySelectorAll("tbody tr");
+    /* 🌤️ WEATHER */
+    const weatherWidget = document.getElementById("weatherWidget");
 
-    search.addEventListener("input", filter);
-    mode.addEventListener("change", filter);
-
-    function filter() {
-      const term = search.value.toLowerCase();
+    function loadWeather() {
       const month = new Date().getMonth() + 1;
 
-      rows.forEach(row => {
-        const text = row.innerText.toLowerCase();
-        let show = text.includes(term);
+      const temps = {
+        1: 4, 2: 5, 3: 7, 4: 10,
+        5: 14, 6: 17, 7: 19, 8: 19,
+        9: 16, 10: 12, 11: 7, 12: 5
+      };
 
-        if (mode.value === "now") {
-          const cells = row.querySelectorAll("td");
-          show = show && cells[month]?.classList.length > 0;
-        }
+      const t = temps[month];
 
-        row.style.display = show ? "" : "none";
-      });
+      document.getElementById("weatherTemp").innerText = t + "°C";
+
+      if (t <= 5) setWeather("❄️", "Cold");
+      else if (t <= 10) setWeather("🌧️", "Cool");
+      else if (t <= 15) setWeather("⛅", "Mild");
+      else setWeather("☀️", "Live weather");
     }
 
-    function copyLink(id) {
-      const url = window.location.origin + window.location.pathname + "#" + id;
-      navigator.clipboard.writeText(url);
-
-      const toast = document.createElement("div");
-      toast.className = "toast";
-      toast.innerText = "📋 Link copied: " + id.toUpperCase();
-      document.body.appendChild(toast);
-
-      setTimeout(() => toast.remove(), 1500);
+    function setWeather(icon, text) {
+      document.getElementById("weatherIcon").innerText = icon;
+      document.getElementById("weatherDesc").innerText = text;
     }
+
+    loadWeather();
+
+    /* WEATHER SHOW/HIDE */
+    let hideTimer = null;
+
+    document.addEventListener("mousemove", (e) => {
+      const x = e.clientX;
+      const w = window.innerWidth;
+
+      const inRightSide = x > w * 0.65;
+
+      if (inRightSide) {
+        showWeather();
+        clearTimeout(hideTimer);
+      } else {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hideWeather, 120);
+      }
+    });
+
+    function showWeather() {
+      weatherWidget.style.opacity = "1";
+      weatherWidget.style.transform = "translateY(0)";
+    }
+
+    function hideWeather() {
+      weatherWidget.style.opacity = "0";
+      weatherWidget.style.transform = "translateY(-10px)";
+    }
+
+    /* TOOLTIP (FIXED NO-ACTION BEHAVIOUR) */
+    const tooltip = document.getElementById("tooltip");
+
+    document.addEventListener("mousemove", (e) => {
+      const target = e.target;
+
+      if (!target || target.tagName !== "TD" || target.classList.contains("crop-name")) {
+        tooltip.style.display = "none";
+        return;
+      }
+
+      let action = null;
+
+      if (target.classList.contains("sow")) action = "Sow";
+      else if (target.classList.contains("transplant")) action = "Transplant";
+      else if (target.classList.contains("harvest")) action = "Harvest";
+
+      if (!action) {
+        tooltip.style.display = "none";
+        return;
+      }
+
+      tooltip.style.display = "block";
+      tooltip.textContent = action;
+      tooltip.style.left = e.clientX + "px";
+      tooltip.style.top = e.clientY + "px";
+    });
   </script>
 
 </body>
